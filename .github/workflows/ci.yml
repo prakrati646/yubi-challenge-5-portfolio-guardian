@@ -1,0 +1,14 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - run: python -m pytest
+      - run: PYTHONPATH=src python -m yubi_pm run --out results
+      - run: PYTHONPATH=src python -m yubi_pm sweep --seeds 5 --out results
