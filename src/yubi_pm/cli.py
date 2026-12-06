@@ -46,13 +46,13 @@ def cmd_run(args) -> int:
     res = Simulation(cfg).run()
     summ = summarize(res)
     os.makedirs(args.out, exist_ok=True)
-    with open(os.path.join(args.out, "summary.json"), "w") as fh:
+    with open(os.path.join(args.out, "summary.json"), "w", encoding="utf-8") as fh:
         json.dump(summ, fh, indent=2, default=str)
-    with open(os.path.join(args.out, "report.md"), "w") as fh:
+    with open(os.path.join(args.out, "report.md"), "w", encoding="utf-8") as fh:
         fh.write(render_report(summ))
     res.audit.dump_jsonl(os.path.join(args.out, "audit_log.jsonl"))
     if res.breach_log:
-        with open(os.path.join(args.out, "breaches.json"), "w") as fh:
+        with open(os.path.join(args.out, "breaches.json"), "w", encoding="utf-8") as fh:
             json.dump(res.breach_log, fh, indent=1)
     ok = _print_run(summ)
     print(f"artifacts written to {args.out}/ (summary.json, report.md, audit_log.jsonl)")
@@ -92,7 +92,7 @@ def cmd_sweep(args) -> int:
                    sharpe_bench_mean=float(sb.mean()), sharpe_bench_std=float(sb.std(ddof=1)) if len(sb) > 1 else 0.0,
                    worst_max_drawdown=min(r["max_dd"] for r in rows), all_ok=bool(ok_all))
     os.makedirs(args.out, exist_ok=True)
-    with open(os.path.join(args.out, "sweep.json"), "w") as fh:
+    with open(os.path.join(args.out, "sweep.json"), "w", encoding="utf-8") as fh:
         json.dump({"summary": summary, "rows": rows}, fh, indent=2)
     print(f"SWEEP: {summary['seeds']} seeds · breaches {summary['total_eod_breaches']} · rogue approved "
           f"{summary['total_rogue_approved']}/{summary['total_rogue_sent']:,} · Sharpe managed "
@@ -131,6 +131,9 @@ def main(argv=None) -> int:
     v = sub.add_parser("verify-audit", help="verify a dumped audit_log.jsonl hash chain")
     v.add_argument("path")
     v.set_defaults(fn=cmd_verify)
+    for stream in (sys.stdout, sys.stderr):      # Windows consoles default to cp1252/cp437
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     args = ap.parse_args(argv)
     if not getattr(args, "fn", None):
         args = ap.parse_args(["run"])

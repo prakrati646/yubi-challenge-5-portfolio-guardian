@@ -40,11 +40,11 @@ class AuditLog:
         return True, None
 
     def dump_jsonl(self, path: str) -> None:
-        with open(path, "w") as fh:
+        with open(path, "w", encoding="utf-8") as fh:
             for e in self.entries:
                 fh.write(json.dumps(e, sort_keys=True) + "\n")
 
     @staticmethod
     def load_jsonl(path: str) -> List[Dict[str, Any]]:
-        with open(path) as fh:
+        with open(path, encoding="utf-8") as fh:
             return [json.loads(line) for line in fh if line.strip()]
